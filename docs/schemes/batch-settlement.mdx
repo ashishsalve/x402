@@ -706,16 +706,16 @@ The batch-settlement facilitator scheme accepts an optional `authorizerSigner`. 
         x402 "github.com/x402-foundation/x402/go/v2"
         batchsettlement "github.com/x402-foundation/x402/go/v2/mechanisms/evm/batch-settlement"
         batchedfac "github.com/x402-foundation/x402/go/v2/mechanisms/evm/batch-settlement/facilitator"
-        evmsigners "github.com/x402-foundation/x402/go/v2/signers/evm"
     )
 
-    evmSigner, _ := evmsigners.NewFacilitatorSignerFromPrivateKey(os.Getenv("EVM_PRIVATE_KEY"), rpcURL)
+    // Helpers from examples/go/facilitator/batch-settlement (evm_signer.go, authorizer.go).
+    evmSigner, _ := newFacilitatorEvmSigner(os.Getenv("EVM_PRIVATE_KEY"), rpcURL)
 
     // Optional: provide an authorizer key to enable facilitator-delegated authorization.
     // When nil, no receiverAuthorizer is advertised and servers must supply their own.
     var authorizer batchsettlement.AuthorizerSigner
     if authKey := os.Getenv("EVM_RECEIVER_AUTHORIZER_PRIVATE_KEY"); authKey != "" {
-        authorizer, _ = evmsigners.NewAuthorizerSignerFromPrivateKey(authKey)
+        authorizer, _ = newAuthorizerSigner(authKey)
     }
 
     facilitator := x402.Newx402Facilitator()
@@ -884,7 +884,7 @@ Every channel is bound at open to a `receiverAuthorizer` key that signs cooperat
     For server-signed (metered) routes, configure an `Operator` signer and use `SetSettlementOverrides`:
 
     ```go
-    operator, err := svmsigners.NewOperatorSignerFromPrivateKey(
+    operator, err := svmsigners.NewReceiverAuthorizerSignerFromPrivateKey(
         os.Getenv("SVM_OPERATOR_PRIVATE_KEY"),
     )
 
@@ -1090,10 +1090,10 @@ Register `BatchSvmScheme` for `solana:*`. The SDK opens or tops up the channel o
         x402 "github.com/x402-foundation/x402/go/v2"
         svmmech "github.com/x402-foundation/x402/go/v2/mechanisms/svm"
         batchfacilitator "github.com/x402-foundation/x402/go/v2/mechanisms/svm/batch-settlement/facilitator"
-        svmsigners "github.com/x402-foundation/x402/go/v2/signers/svm"
     )
 
-    svmSigner, err := svmsigners.NewFacilitatorSignerFromPrivateKey(
+    // Helper from examples/go/facilitator/batch-settlement/signer.go.
+    svmSigner, err := newFacilitatorSvmSigner(
         os.Getenv("SVM_PRIVATE_KEY"),
         os.Getenv("SVM_RPC_URL"),
     )
@@ -1120,7 +1120,7 @@ Register `BatchSvmScheme` for `solana:*`. The SDK opens or tops up the channel o
     cleanup.Start(ctx, batchfacilitator.StartConfig{
         Interval:          5 * time.Minute,
         DiscoveryInterval: 24 * time.Hour,
-        CleanupOptions: batchfacilitator.CleanupOptions{
+        RentCleanupOptions: batchfacilitator.CleanupOptions{
             // Optional: called before each abandon-close or distribute within
             // MaxClosesPerRun. Return a non-nil error to skip the channel; the
             // error is reported through OnError and does not consume a
