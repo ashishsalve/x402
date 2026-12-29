@@ -329,7 +329,7 @@ import (
 discoveryExt, _ := bazaar.DeclareDiscoveryExtension(
     bazaar.MethodGET,
     map[string]interface{}{"city": "San Francisco"},
-    &types.InputConfig{...},
+    types.JSONSchema{...},
     "",
     &types.OutputConfig{...},
 )
@@ -340,7 +340,7 @@ routes := x402http.RoutesConfig{
             {Scheme: "exact", PayTo: "0x...", Price: "$0.001", Network: "eip155:84532"},
         },
         Extensions: map[string]interface{}{
-            types.BAZAAR: discoveryExt,
+            types.BAZAAR.Key(): discoveryExt,
         },
     },
 }
