@@ -98,7 +98,7 @@ routes := x402http.RoutesConfig{
         Description: "Weather data",
         MimeType:    "application/json",
         Extensions: map[string]interface{}{
-            types.BAZAAR: discoveryExtension,
+            types.BAZAAR.Key(): discoveryExtension,
         },
     },
 }
