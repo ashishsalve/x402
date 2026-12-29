@@ -529,17 +529,15 @@ These fields are set directly on your route configuration, alongside `descriptio
     ```go
     routes := x402http.RoutesConfig{
         "GET /weather": {
-            Accepts: x402http.PaymentOptions{{...}},
-            Resource: &types.ResourceInfo{
-                URL:         "https://api.example.com/weather",
-                Description: "Get real-time weather data",
-                MimeType:    "application/json",
-                ServiceName: "Example Weather",
-                Tags:        []string{"weather", "forecast"},
-                IconURL:     "https://api.example.com/icon.png",
-            },
+            Accepts:     x402http.PaymentOptions{{...}},
+            Resource:    "https://api.example.com/weather",
+            Description: "Get real-time weather data",
+            MimeType:    "application/json",
+            ServiceName: "Example Weather",
+            Tags:        []string{"weather", "forecast"},
+            IconUrl:     "https://api.example.com/icon.png",
             Extensions: map[string]interface{}{
-                types.BAZAAR: discoveryExtension,
+                types.BAZAAR.Key(): discoveryExtension,
             },
         },
     }
@@ -747,7 +745,7 @@ To enhance your listing with descriptions and schemas, include them when setting
                 }},
                 Description: "Get current weather data for any location",
                 Extensions: map[string]interface{}{
-                    types.BAZAAR: discoveryExtension,
+                    types.BAZAAR.Key(): discoveryExtension,
                 },
             },
         }
