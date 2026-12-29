@@ -392,7 +392,7 @@ The SVM mechanism packages include a built-in `SettlementCache` that mitigates t
 import svm "github.com/x402-foundation/x402/go/v2/mechanisms/svm"
 
 cache := svm.NewSettlementCache()
-v2Scheme := facilitator.NewExactSvmScheme(signer, cache)
+v2Scheme := facilitator.NewExactSvmScheme(signer, &facilitator.Config{SettlementCache: cache})
 v1Scheme := v1facilitator.NewExactSvmSchemeV1(signer, cache)
 ```
 
