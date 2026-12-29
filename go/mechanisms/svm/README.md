@@ -110,7 +110,7 @@ The **upto** scheme implements usage-based payments:
 
 ## Duplicate Settlement Protection
 
-This package includes a built-in `SettlementCache` that prevents a known race condition on Solana where the same payment transaction could be settled multiple times before on-chain confirmation. The `NewExactSvmScheme` facilitator constructor accepts an optional `*SettlementCache` parameter — when the same cache instance is passed to both V1 and V2 facilitator schemes, cross-version duplicate detection is enabled.
+This package includes a built-in `SettlementCache` that prevents a known race condition on Solana where the same payment transaction could be settled multiple times before on-chain confirmation. The `NewExactSvmScheme` facilitator constructor accepts an optional `*Config` with a `SettlementCache` field — when the same cache instance is passed to both V1 and V2 facilitator schemes, cross-version duplicate detection is enabled.
 
 The cache rejects concurrent `/settle` calls that carry the same transaction payload, returning a `duplicate_settlement` error for the second and subsequent attempts. Entries are automatically evicted after 120 seconds (approximately twice the Solana blockhash lifetime).
 
@@ -120,7 +120,7 @@ import svm "github.com/x402-foundation/x402/go/v2/mechanisms/svm"
 cache := svm.NewSettlementCache()
 
 // Share the same cache across V1 and V2 schemes
-v2Scheme := facilitator.NewExactSvmScheme(signer, cache)
+v2Scheme := facilitator.NewExactSvmScheme(signer, &facilitator.Config{SettlementCache: cache})
 v1Scheme := v1facilitator.NewExactSvmSchemeV1(signer, cache)
 ```
 
